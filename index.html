@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Колесо Фортуны - Космос и Планеты</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #0a0515 0%, #1a0033 50%, #0d1a3d 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(2px 2px at 20% 30%, white, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 60% 70%, white, rgba(0,0,0,0)),
+                radial-gradient(1px 1px at 50% 50%, white, rgba(0,0,0,0)),
+                radial-gradient(1px 1px at 80% 10%, white, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 90% 60%, white, rgba(0,0,0,0));
+            background-size: 200% 200%, 150% 150%, 300% 300%, 250% 250%, 200% 200%;
+            background-position: 0% 0%, 40% 60%, 50% 50%, 100% 0%, 0% 100%;
+            pointer-events: none;
+            z-index: 1;
+            animation: twinkling 5s infinite;
+        }
+
+        @keyframes twinkling {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            max-width: 1400px;
+            width: 90%;
+            background: rgba(20, 10, 40, 0.7);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 200, 255, 0.3);
+            border: 2px solid rgba(0, 200, 255, 0.2);
+            position: relative;
+            z-index: 2;
+        }
+
+        .wheel-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .wheel-container {
+            position: relative;
+            width: 400px;
+            height: 400px;
+        }
+
+        .wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 40px rgba(0, 150, 255, 0.6), inset 0 0 30px rgba(0, 0, 0, 0.4), 0 0 60px rgba(0, 200, 255, 0.4);
+            border: 2px solid rgba(0, 200, 255, 0.8);
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.1s linear;
+            filter: drop-shadow(0 0 10px rgba(0, 150, 255, 0.3));
+        }
+
+        .wheel-segment {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            clip-path: polygon(50% 50%, 50% 0%, 100% 0%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-right: 2px solid rgba(0, 0, 0, 0.4);
+            overflow: visible;
+        }
+
+        .segment-1 { background: #FF0000; transform: rotate(0deg); }
+        .segment-1 .segment-label { color: #FFFFFF; left: 58%; top: 15%; }
+        .segment-2 { background: #0055FF; transform: rotate(60deg); }
+        .segment-2 .segment-label { color: #FFFFFF; left: 65%; top: 28%; }
+        .segment-3 { background: #00DD00; transform: rotate(120deg); }
+        .segment-3 .segment-label { color: #1a1a1a; left: 65%; top: 65%; }
+        .segment-4 { background: #FFFF00; transform: rotate(180deg); }
+        .segment-4 .segment-label { color: #1a1a1a; left: 58%; top: 78%; }
+        .segment-5 { background: #9933FF; transform: rotate(240deg); }
+        .segment-5 .segment-label { color: #FFFFFF; left: 35%; top: 65%; }
+        .segment-6 { background: #FF6600; transform: rotate(300deg); }
+        .segment-6 .segment-label { color: #FFFFFF; left: 35%; top: 28%; }
+
+        .segment-label {
+            position: absolute;
+            font-size: 52px;
+            font-weight: bold;
+            text-shadow: 3px 3px 8px rgba(0, 0, 0, 0.9);
+            top: 8%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 15;
+            white-space: nowrap;
+        }
+
+        .wheel-center {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            background: radial-gradient(circle, #00d4ff, #0080ff);
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 20px rgba(0, 200, 255, 0.8);
+            z-index: 10;
+            border: 3px solid white;
+        }
+
+        .arrow {
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 15px solid transparent;
+            border-right: 15px solid transparent;
+            border-top: 30px solid #00d4ff;
+            z-index: 11;
+            filter: drop-shadow(0 0 5px rgba(0, 200, 255, 0.8));
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 30px;
+            font-size: 16px;
+            border: 2px solid #00d4ff;
+            background: linear-gradient(135deg, #00d4ff, #0080ff);
+            color: white;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+            text-transform: uppercase;
+            box-shadow: 0 4px 15px rgba(0, 150, 255, 0.3);
+        }
+
+        button:hover {
+            background: linear-gradient(135deg, #00ffff, #00a8ff);
+            box-shadow: 0 6px 20px rgba(0, 200, 255, 0.6);
+            transform: translateY(-2px);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        button.stop-btn {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a6f);
+            border-color: #ff6b6b;
+        }
+
+        button.stop-btn:hover {
+            background: linear-gradient(135deg, #ff8787, #ff6e6e);
+            box-shadow: 0 6px 20px rgba(255, 107, 107, 0.6);
+        }
+
+        button.reset-btn {
+            background: linear-gradient(135deg, #ffa502, #ff7a02);
+            border-color: #ffa502;
+        }
+
+        button.reset-btn:hover {
+            background: linear-gradient(135deg, #ffb621, #ff9a1f);
+            box-shadow: 0 6px 20px rgba(255, 165, 2, 0.6);
+        }
+
+        .quiz-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .player-input {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #00d4ff;
+            background: rgba(0, 150, 255, 0.1);
+            color: white;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        input[type="text"]::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            background: rgba(0, 150, 255, 0.2);
+            box-shadow: 0 0 15px rgba(0, 200, 255, 0.5);
+        }
+
+        .quiz-content {
+            display: none;
+            background: rgba(10, 5, 20, 0.8);
+            padding: 20px;
+            border-radius: 15px;
+            border: 2px solid rgba(0, 200, 255, 0.3);
+            min-height: 350px;
+        }
+
+        .quiz-content.active {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .question {
+            font-size: 20px;
+            color: #00d4ff;
+            font-weight: bold;
+            text-shadow: 0 0 10px rgba(0, 200, 255, 0.5);
+        }
+
+        .answers {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .answer-btn {
+            padding: 12px 20px;
+            background: rgba(0, 150, 255, 0.1);
+            border: 2px solid rgba(0, 200, 255, 0.5);
+            color: white;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        .answer-btn:hover {
+            background: rgba(0, 150, 255, 0.2);
+            border-color: #00d4ff;
+        }
+
+        .answer-btn.correct {
+            background: rgba(76, 175, 80, 0.3);
+            border-color: #4CAF50;
+            color: #90EE90;
+            animation: pulse 0.5s;
+        }
+
+        .answer-btn.incorrect {
+            background: rgba(244, 67, 54, 0.3);
+            border-color: #F44336;
+            color: #FF6B6B;
+            animation: shake 0.5s;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .results-block {
+            background: rgba(10, 5, 20, 0.8);
+            padding: 20px;
+            border-radius: 15px;
+            border: 2px solid rgba(0, 200, 255, 0.3);
+            min-height: 200px;
+        }
+
+        .results-title {
+            font-size: 18px;
+            color: #00d4ff;
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-shadow: 0 0 10px rgba(0, 200, 255, 0.5);
+        }
+
+        .winner-info {
+            background: rgba(76, 175, 80, 0.2);
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid #4CAF50;
+            margin-bottom: 15px;
+            color: #90EE90;
+            text-align: center;
+        }
+
+        .winner-name {
+            font-size: 24px;
+            font-weight: bold;
+            color: #4CAF50;
+        }
+
+        .winner-score {
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        .results-table thead {
+            background: rgba(0, 150, 255, 0.2);
+        }
+
+        .results-table th, .results-table td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid rgba(0, 200, 255, 0.3);
+            color: #00d4ff;
+        }
+
+        .results-table td {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .results-table tr:hover {
+            background: rgba(0, 150, 255, 0.1);
+        }
+
+        .score {
+            font-weight: bold;
+            color: #FFE66D;
+        }
+
+        .waiting-message {
+            color: rgba(255, 255, 255, 0.6);
+            text-align: center;
+            padding: 30px 0;
+        }
+
+        .instructions {
+            background: linear-gradient(135deg, rgba(0, 150, 255, 0.15), rgba(100, 50, 200, 0.15));
+            padding: 20px;
+            border-radius: 12px;
+            border: 2px solid rgba(0, 200, 255, 0.4);
+            margin-bottom: 20px;
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .instructions-title {
+            font-size: 18px;
+            color: #00d4ff;
+            font-weight: bold;
+            margin-bottom: 12px;
+            text-shadow: 0 0 8px rgba(0, 200, 255, 0.5);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .instructions-list {
+            list-style: none;
+        }
+
+        .instructions-list li {
+            margin-bottom: 10px;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .instructions-list li:before {
+            content: "▸";
+            position: absolute;
+            left: 0;
+            color: #FFE66D;
+        }
+
+        @media (max-width: 1200px) {
+            .container {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+
+            .results-table {
+                font-size: 12px;
+            }
+
+            .results-table th, .results-table td {
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="wheel-section">
+            <div class="wheel-container">
+                <div class="arrow"></div>
+                <div class="wheel" id="wheel">
+                    <div class="wheel-segment segment-1">
+                    </div>
+                    <div class="wheel-segment segment-2">
+                    </div>
+                    <div class="wheel-segment segment-3">
+                    </div>
+                    <div class="wheel-segment segment-4">
+                    </div>
+                    <div class="wheel-segment segment-5">
+                    </div>
+                    <div class="wheel-segment segment-6">
+                    </div>
+                    <div class="wheel-center"></div>
+                </div>
+            </div>
+            <div class="controls">
+                <button id="startBtn" onclick="startGame()">Начать</button>
+                <button id="stopBtn" class="stop-btn" onclick="stopGame()" disabled>Остановить</button>
+                <button class="reset-btn" onclick="resetResults()">Сбросить результат</button>
+            </div>
+        </div>
+
+        <div class="quiz-section">
+            <div class="instructions">
+                <div class="instructions-title">📖 Как играть?</div>
+                <ul class="instructions-list">
+                    <li><strong>Введите имя</strong> — нажмите OK для начала</li>
+                    <li><strong>Нажмите "Начать"</strong> — для вращения колеса</li>
+                    <li><strong>Ответьте на вопрос</strong> — выберите правильный ответ</li>
+                    <li><strong>+10 баллов</strong> за правильный ответ</li>
+                    <li><strong>-10 баллов</strong> за неправильный ответ</li>
+                    <li><strong>Один раунд</strong> = 6 вращений колеса = 6 вопросов</li>
+                    <li><strong>Каждый участник</strong> проходит один полный раунд</li>
+                    <li><strong>После завершения</strong> в игру вступает новый участник</li>
+                </ul>
+            </div>
+
+            <div class="player-input">
+                <input type="text" id="playerName" placeholder="Введите ваше имя...">
+                <button onclick="setPlayerName()" style="padding: 12px 20px;">OK</button>
+            </div>
+
+            <div class="quiz-content" id="quizContent">
+                <div class="question" id="question"></div>
+                <div class="answers" id="answers"></div>
+            </div>
+
+            <div class="waiting-message" id="waitingMessage">
+                Нажмите "Начать" и выберите сектор на колесе
+            </div>
+
+            <div class="results-block">
+                <div class="results-title">🏆 Результаты игры</div>
+                <div class="winner-info" id="winnerInfo" style="display: none;"></div>
+                <table class="results-table" id="resultsTable">
+                    <thead>
+                        <tr>
+                            <th>Игрок</th>
+                            <th>Правильные ответы</th>
+                            <th>Баллы</th>
+                        </tr>
+                    </thead>
+                    <tbody id="resultsBody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const allQuizzes = [
+            { question: "Какая планета самая близкая к Солнцу?", answers: ["Венера", "Меркурий", "Земля"], correct: 1 },
+            { question: "Какая планета самая большая в Солнечной системе?", answers: ["Сатурн", "Юпитер", "Нептун"], correct: 1 },
+            { question: "Сколько спутников у Марса?", answers: ["1", "2", "3"], correct: 1 },
+            { question: "Из чего в основном состоит атмосфера Венеры?", answers: ["Азот", "Кислород", "Углекислый газ"], correct: 2 },
+            { question: "Какая планета известна своим Большим красным пятном?", answers: ["Юпитер", "Марс", "Сатурн"], correct: 0 },
+            { question: "Сколько колец у планеты Сатурн?", answers: ["Более 100000", "10", "50"], correct: 0 },
+            { question: "Какая планета является ледяным гигантом?", answers: ["Юпитер", "Сатурн", "Нептун"], correct: 2 },
+            { question: "Как называется наша галактика?", answers: ["Туманность Андромеды", "Млечный путь", "Триангулум"], correct: 1 },
+            { question: "Какой газ преобладает в атмосфере Земли?", answers: ["Кислород", "Углекислый газ", "Азот"], correct: 2 },
+            { question: "Сколько планет в Солнечной системе?", answers: ["7", "8", "9"], correct: 1 },
+            { question: "Какая планета самая маленькая?", answers: ["Марс", "Меркурий", "Венера"], correct: 1 },
+            { question: "Что такое комета?", answers: ["Звёздный взрыв", "Ледяное тело с хвостом", "Магнитное поле"], correct: 1 },
+            { question: "Как называется расстояние от Земли до Солнца?", answers: ["Световой год", "Парсек", "Астрономическая единица"], correct: 2 },
+            { question: "Что такое метеор?", answers: ["Камень в космосе", "Падающая звезда", "Магнитное явление"], correct: 1 },
+            { question: "Какая планета имеет наклон оси близкий к 90 градусам?", answers: ["Уран", "Сатурн", "Нептун"], correct: 0 },
+            { question: "Сколько земных дней длится венерианские сутки?", answers: ["60 дней", "243 дня", "365 дней"], correct: 1 },
+            { question: "Какой слой Солнца самый горячий?", answers: ["Фотосфера", "Ядро", "Хромосфера"], correct: 1 },
+            { question: "Что такое солнечное затмение?", answers: ["Луна закрывает Солнце", "Земля вращается вокруг Солнца", "Орбита Земли меняется"], correct: 0 },
+            { question: "Сколько лун есть у Юпитера?", answers: ["20", "40", "Более 60"], correct: 2 },
+            { question: "Какое небесное тело имеет самый быстрый оборот вокруг Солнца?", answers: ["Меркурий", "Венера", "Земля"], correct: 0 },
+            { question: "Как называется самая большая луна в Солнечной системе?", answers: ["Титан", "Ганимед", "Тритон"], correct: 1 },
+            { question: "На какой планете дует самый быстрый ветер?", answers: ["Юпитер", "Сатурн", "Нептун"], correct: 2 },
+            { question: "Что такое астероид?", answers: ["Горячее тело", "Малое небесное тело из камня", "Газовое облако"], correct: 1 },
+            { question: "Какая планета вращается в обратном направлении?", answers: ["Венера", "Уран", "Обе верны"], correct: 2 },
+            { question: "Во сколько раз Солнце больше Земли по диаметру?", answers: ["В 100 раз", "В 109 раз", "В 1000 раз"], correct: 1 },
+            { question: "Какая планета самая горячая по поверхности?", answers: ["Меркурий", "Венера", "Марс"], correct: 1 },
+            { question: "На какой планете год длится дольше всего?", answers: ["Сатурн", "Уран", "Нептун"], correct: 2 },
+            { question: "Какая планета больше всего похожа на Землю?", answers: ["Марс", "Венера", "Меркурий"], correct: 1 },
+            { question: "Сколько примерно кратеров на Луне?", answers: ["Несколько тысяч", "Более 300000", "Несколько сотен"], correct: 1 },
+            { question: "Что такое полярное сияние?", answers: ["Ледяной дождь", "Взаимодействие солнечного ветра с магнитосферой", "Рефракция света в атмосфере"], correct: 1 },
+            { question: "Какой газ создаёт парниковый эффект на Венере?", answers: ["Метан", "Аммиак", "Углекислый газ"], correct: 2 }
+        ];
+
+        let quizzes = [];
+
+        let currentPlayer = null;
+        let players = {};
+        let isSpinning = false;
+        let currentRotation = 0;
+        let currentSegment = null;
+        let selectedSegments = new Set();
+        let totalQuestions = 6;
+
+        function getShuffledQuizzes() {
+            const shuffled = [...allQuizzes].sort(() => Math.random() - 0.5);
+            return shuffled.slice(0, totalQuestions);
+        }
+
+        function setPlayerName() {
+            const name = document.getElementById('playerName').value.trim();
+            if (name) {
+                currentPlayer = name;
+                if (!players[name]) {
+                    players[name] = {
+                        correct: 0,
+                        total: 0,
+                        score: 0
+                    };
+                }
+                document.getElementById('playerName').value = '';
+                selectedSegments.clear();
+                quizzes = getShuffledQuizzes();
+                alert(`Игрок ${name}, теперь ваш ход! Вам нужно ответить на 6 вопросов.`);
+            } else {
+                alert('Пожалуйста, введите ваше имя');
+            }
+        }
+
+        function startGame() {
+            if (!currentPlayer) {
+                alert('Пожалуйста, введите ваше имя');
+                return;
+            }
+
+            if (isSpinning) return;
+
+            document.getElementById('startBtn').disabled = true;
+            document.getElementById('stopBtn').disabled = false;
+            isSpinning = true;
+
+            const wheel = document.getElementById('wheel');
+            const randomRotation = Math.random() * 360;
+            const totalRotation = currentRotation + randomRotation + Math.random() * 3600;
+
+            wheel.style.transition = 'transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.98)';
+            wheel.style.transform = `rotate(${totalRotation}deg)`;
+
+            currentRotation = totalRotation % 360;
+
+            setTimeout(() => {
+                stopSpin();
+            }, 4000);
+        }
+
+        function stopGame() {
+            document.getElementById('wheel').style.transition = 'none';
+            isSpinning = false;
+            document.getElementById('startBtn').disabled = false;
+            document.getElementById('stopBtn').disabled = true;
+        }
+
+        function stopSpin() {
+            isSpinning = false;
+            document.getElementById('startBtn').disabled = false;
+            document.getElementById('stopBtn').disabled = true;
+
+            const normalizedRotation = (360 - (currentRotation % 360)) % 360;
+            const segmentIndex = Math.floor(normalizedRotation / 60) % 6;
+
+            if (selectedSegments.has(segmentIndex)) {
+                alert('Этот вопрос уже был выбран! Выберите другой сектор.');
+                return;
+            }
+
+            selectedSegments.add(segmentIndex);
+            currentSegment = segmentIndex;
+            showQuiz(segmentIndex);
+        }
+
+        function showQuiz(segmentIndex) {
+            const quiz = quizzes[segmentIndex];
+            document.getElementById('question').textContent = quiz.question;
+
+            const answersDiv = document.getElementById('answers');
+            answersDiv.innerHTML = '';
+
+            quiz.answers.forEach((answer, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'answer-btn';
+                btn.textContent = answer;
+                btn.onclick = () => checkAnswer(index, quiz.correct, btn);
+                answersDiv.appendChild(btn);
+            });
+
+            document.getElementById('quizContent').classList.add('active');
+            document.getElementById('waitingMessage').style.display = 'none';
+        }
+
+        function checkAnswer(selectedIndex, correctIndex, button) {
+            const answerBtns = document.querySelectorAll('.answer-btn');
+            answerBtns.forEach((btn, index) => {
+                btn.disabled = true;
+                if (index === correctIndex) {
+                    btn.classList.add('correct');
+                } else if (index === selectedIndex && selectedIndex !== correctIndex) {
+                    btn.classList.add('incorrect');
+                }
+            });
+
+            if (selectedIndex === correctIndex) {
+                players[currentPlayer].correct += 1;
+                players[currentPlayer].score += 10;
+                setTimeout(() => {
+                    alert(`✅ Правильный ответ! +10 баллов\nВсего баллов: ${players[currentPlayer].score}`);
+                    resetQuiz();
+                }, 500);
+            } else {
+                players[currentPlayer].score -= 10;
+                setTimeout(() => {
+                    alert(`❌ Неправильный ответ! -10 баллов\nВсего баллов: ${players[currentPlayer].score}`);
+                    resetQuiz();
+                }, 500);
+            }
+
+            players[currentPlayer].total += 1;
+            updateResults();
+        }
+
+        function resetQuiz() {
+            document.getElementById('quizContent').classList.remove('active');
+            document.getElementById('waitingMessage').style.display = 'block';
+            
+            if (selectedSegments.size === totalQuestions) {
+                const correct = players[currentPlayer].correct;
+                const total = players[currentPlayer].total;
+                const score = players[currentPlayer].score;
+                const maxScore = 60;
+                
+                alert(`🎉 ${currentPlayer}, раунд завершён!\n✅ Правильные ответы: ${correct}/6\n💰 Баллы: ${score}/${maxScore}`);
+                
+                showWinner();
+                
+                // Предложить следующему игроку играть
+                setTimeout(() => {
+                    const nextPlayer = prompt("Введите имя следующего игрока (или нажмите отмену для завершения):");
+                    if (nextPlayer && nextPlayer.trim()) {
+                        document.getElementById('playerName').value = nextPlayer;
+                        setPlayerName();
+                    }
+                }, 500);
+            }
+        }
+
+        function updateResults() {
+            const tbody = document.getElementById('resultsBody');
+            tbody.innerHTML = '';
+
+            const sortedPlayers = Object.entries(players).sort((a, b) => b[1].score - a[1].score);
+
+            sortedPlayers.forEach(([name, data]) => {
+                const row = tbody.insertRow();
+                row.innerHTML = `
+                    <td>${name}</td>
+                    <td class="score">${data.correct}/6</td>
+                    <td class="score">${data.score}/60</td>
+                `;
+            });
+        }
+
+        function showWinner() {
+            if (Object.keys(players).length === 0) return;
+
+            const winner = Object.entries(players).reduce((a, b) => b[1].score > a[1].score ? b : a);
+            const winnerInfo = document.getElementById('winnerInfo');
+            winnerInfo.innerHTML = `
+                <div class="winner-name">👑 ${winner[0]}</div>
+                <div class="winner-score">✅ Правильные ответы: ${winner[1].correct}/6</div>
+                <div class="winner-score">💰 Баллы: ${winner[1].score}/60</div>
+            `;
+            winnerInfo.style.display = 'block';
+        }
+
+        function resetResults() {
+            if (confirm('Вы уверены? Все результаты будут очищены!')) {
+                players = {};
+                currentPlayer = null;
+                selectedSegments.clear();
+                currentRotation = 0;
+                document.getElementById('wheel').style.transform = 'rotate(0deg)';
+                document.getElementById('playerName').value = '';
+                document.getElementById('quizContent').classList.remove('active');
+                document.getElementById('waitingMessage').style.display = 'block';
+                document.getElementById('resultsBody').innerHTML = '';
+                document.getElementById('winnerInfo').style.display = 'none';
+                document.getElementById('startBtn').disabled = false;
+                document.getElementById('stopBtn').disabled = true;
+                updateResults();
+            }
+        }
+
+        // Инициализация
+        quizzes = getShuffledQuizzes();
+        updateResults();
+    </script>
+</body>
+</html>
